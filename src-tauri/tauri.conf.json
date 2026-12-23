@@ -17,6 +17,7 @@
         "width": 260,
         "height": 150,
         "center": true,
+        "visible": false,
         "resizable": false,
         "maximizable": false,
         "minimizable": false,

@@ -63,7 +63,9 @@ test('known closures are neutral and do not count toward failure backoff', () =>
 });
 
 test('backoff is 5, 10, 20, 40, then 60 seconds max', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 99].map(retryDelay), [5000, 10000, 20000, 40000, 60000, 60000]);
+  assert.deepEqual([0, 1, 2, 3, 4, 99].map(failures => retryDelay(failures)), [5000, 10000, 20000, 40000, 60000, 60000]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(failures => retryDelay(failures, 3000)), [3000, 6000, 12000, 24000, 48000, 60000]);
+  assert.equal(retryDelay(3, 60_000), 60_000);
 });
 
 test('flat range centers the dot; outside the range clamps it to the endpoint', () => {

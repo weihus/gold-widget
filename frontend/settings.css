@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light;
+  --page: #f3f4f1;
+  --text: #1c1b19;
+  --quiet: #625e58;
+  --line: #cbc8bf;
+  --control: #fafbf8;
+  --accent: #3f6c58;
+  --error: #a3332b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --page: #1c1b19; --text: #f3f4f1; --quiet: #bbb6ad;
+    --line: #555049; --control: #2b2925; --accent: #91c8ac; --error: #f29b92;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #1c1b19; --text: #f3f4f1; --quiet: #bbb6ad;
+  --line: #555049; --control: #2b2925; --accent: #91c8ac; --error: #f29b92;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 13px/1.45 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+main { max-width: 560px; margin: auto; padding: 19px 21px 16px; }
+header { margin-bottom: 14px; }
+.heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+#version { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; }
+h1 { margin: 0; font-size: 20px; font-weight: 600; }
+p { margin: 4px 0; color: var(--quiet); }
+fieldset { min-width: 0; margin: 0 0 13px; padding: 4px 0 0; border: 0; border-top: 1px solid var(--line); }
+legend { padding: 0 8px 0 0; color: var(--quiet); font-size: 12px; }
+label, .hotkey-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 31px; }
+input, select, button { font: inherit; color: inherit; accent-color: var(--accent); }
+select, input[type='number'], input[type='text'], button { padding: 3px 7px; border: 1px solid var(--line); border-radius: 4px; background: var(--control); }
+select { width: 151px; }
+input[type='number'] { width: 70px; }
+input[type='range'] { width: min(28vw, 110px); }
+input[type='checkbox'] { width: 15px; height: 15px; margin: 0; }
+.slider, .hotkey-row > div { display: flex; align-items: center; gap: 7px; }
+.slider output { min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+#hotkey { width: 128px; }
+.hint { font-size: 11px; }
+footer { display: flex; align-items: start; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+button { white-space: nowrap; cursor: pointer; }
+button:disabled { cursor: default; }
+#message { flex: 1; min-height: 18px; overflow-wrap: anywhere; }
+#message[data-error='true'] { color: var(--error); }
+@media (max-width: 360px) { main { padding-inline: 14px; } #hotkey { width: 106px; } }

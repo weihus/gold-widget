@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "tauri": "tauri",
-    "test": "tsc frontend/quotes.ts frontend/intraday.ts --target ES2022 --module ESNext --strict --outDir .test-build && node --test frontend/quotes.test.mjs frontend/intraday.test.mjs"
+    "test": "tsc frontend/quotes.ts frontend/intraday.ts --target ES2022 --module ESNext --strict --outDir .test-build && node --test frontend/quotes.test.mjs frontend/intraday.test.mjs scripts/update-manifest.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0"

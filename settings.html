@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>金价挂件设置</title>
+    <link rel="stylesheet" href="/frontend/settings.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="heading"><h1>挂件设置</h1><output id="version" aria-label="当前版本"></output></div>
+        <p>更改即时生效，并在下次启动时保留。</p>
+      </header>
+      <form id="preferences">
+        <fieldset disabled>
+          <legend>行情与外观</legend>
+          <label>品种 <select name="product"><option value="domestic">国内 Au99.99</option><option value="london">伦敦金</option><option value="converted">伦敦金折算价</option></select></label>
+          <label>刷新间隔（秒） <input name="refreshSeconds" type="number" min="3" max="60" step="1" required /></label>
+          <label>主题 <select name="theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+          <label>背景不透明度 <span class="slider"><input name="backgroundOpacity" type="range" min="0" max="100" /><output data-display="backgroundOpacity"></output></span></label>
+          <label>文字不透明度 <span class="slider"><input name="textOpacity" type="range" min="30" max="100" /><output data-display="textOpacity"></output></span></label>
+          <label>形态 <select name="shape"><option value="card">卡片</option><option value="mini">迷你条</option></select></label>
+          <label>尺寸 <select name="size"><option value="small">小</option><option value="medium">中</option><option value="large">大</option></select></label>
+          <label>反转涨跌颜色 <input name="invertColors" type="checkbox" /></label>
+        </fieldset>
+        <fieldset disabled>
+          <legend>桌面与快捷键</legend>
+          <label>窗口置顶 <input name="alwaysOnTop" type="checkbox" /></label>
+          <label>鼠标穿透 <input name="clickThrough" type="checkbox" aria-describedby="click-hint" /></label>
+          <p id="click-hint" class="hint">开启后可在托盘取消穿透。</p>
+          <label>开机自启 <input name="autostart" type="checkbox" /></label>
+          <div class="hotkey-row"><label for="hotkey">老板键</label><div><input id="hotkey" name="hotkey" type="text" maxlength="64" placeholder="Ctrl+Alt+G" autocomplete="off" spellcheck="false" /><button id="apply-hotkey" type="button">应用</button></div></div>
+          <p class="hint" id="shortcut-hint">默认 Ctrl+Alt+G，切换显示与隐藏。</p>
+        </fieldset>
+      </form>
+      <footer><p id="message" role="status"></p><button id="updates" type="button" disabled>检查更新</button><button id="close" type="button">关闭</button></footer>
+    </main>
+    <script type="module" src="/frontend/settings-page.ts"></script>
+  </body>
+</html>

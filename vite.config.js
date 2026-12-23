@@ -52,5 +52,9 @@ function nativeQuotePreview() {
 
 export default defineConfig({
   plugins: [nativeQuotePreview()],
+  build: { rollupOptions: { input: {
+    widget: fileURLToPath(new URL('./index.html', import.meta.url)),
+    settings: fileURLToPath(new URL('./settings.html', import.meta.url)),
+  } } },
   server: { host: 'localhost', port: 1420, strictPort: true },
 });

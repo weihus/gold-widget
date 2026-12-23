@@ -6,3 +6,11 @@
 
 /.test-build/
 /gold-widget.exe
+/gold-widget-stage4.exe
+/release/
+/.env
+/.env.*
+/.signing/
+*.key
+*.pem
+*.pfx

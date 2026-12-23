@@ -94,8 +94,8 @@ export function quoteView(product: Product, state: QuoteState, now: number): Quo
   return { quote, status: 'fresh', reason: '行情时间（北京时间）' };
 }
 
-export function retryDelay(consecutiveFailures: number): number {
-  return Math.min(60_000, REFRESH_MS * 2 ** Math.min(4, consecutiveFailures));
+export function retryDelay(consecutiveFailures: number, refreshMs = REFRESH_MS): number {
+  return Math.min(60_000, refreshMs * 2 ** Math.min(5, consecutiveFailures));
 }
 
 export function rangePosition(price: number, low: number, high: number): number {

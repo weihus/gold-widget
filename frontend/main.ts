@@ -1,5 +1,5 @@
-import { invoke, isTauri } from '@tauri-apps/api/core';
-import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
+import { invoke } from '@tauri-apps/api/core';
+import { defaults, desktop, preferences, scales, updatePreference, watchPreferences, type PreferencePatch, type PreferenceView } from './preferences';
 import { beijingIso, chart } from './chart';
 import { recordQuote, type History, type HistoryBatch } from './intraday';
 import {
@@ -7,22 +7,17 @@ import {
   type FetchOutcome, type Product, type QuoteView,
 } from './quotes';
 
-const widgetSize = {
-  card: { width: 260, height: 150 },
-  mini: { width: 180, height: 36 },
-};
 const names = {
   domestic: { name: '上金所 Au99.99', short: '国内', unit: '元/克' },
   london: { name: '伦敦金', short: '伦敦金', unit: '美元/盎司' },
   converted: { name: '伦敦金折算价', short: '折算价', unit: '元/克' },
 };
 
-type Shape = keyof typeof widgetSize;
-type Theme = 'light' | 'dark';
-const desktopWindow = isTauri() ? getCurrentWindow() : null;
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
-if (!desktopWindow) {
+if (desktop) {
+  document.body.dataset.native = "true";
+} else {
   const wallpaper = new URLSearchParams(location.search).get('wallpaper');
   if (wallpaper === 'light' || wallpaper === 'dark') document.body.dataset.wallpaper = wallpaper;
 }
@@ -56,10 +51,10 @@ const changeFormatter = new Intl.NumberFormat('zh-CN', {
   style: 'percent', signDisplay: 'exceptZero', minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
 
-let shape: Shape = 'card';
-let theme: Theme | undefined;
-let product: Product = 'domestic';
-let resizing = false;
+let currentPreferences = defaults;
+let revision = -1;
+let readyToPoll = false;
+let product: Product = defaults.product;
 let simulateOffline = false;
 let simulateStale = false;
 let displayedPriceProduct: Product | undefined;
@@ -154,7 +149,7 @@ function render() {
 }
 
 async function getQuotes(): Promise<FetchOutcome> {
-  if (desktopWindow) return invoke<FetchOutcome>('fetch_quotes');
+  if (desktop) return invoke<FetchOutcome>('fetch_quotes');
   if (!import.meta.env.DEV) return { kind: 'failure', reason: '请在桌面应用中获取行情' };
   const response = await fetch('/__gold/quotes', { cache: 'no-store' });
   if (!response.ok) return { kind: 'failure', reason: `行情预览 HTTP ${response.status}` };
@@ -190,7 +185,7 @@ async function poll() {
   }
   failures = failed || simulateOffline ? failures + 1 : 0;
   render();
-  const delay = Math.max(0, retryDelay(failures) - (performance.now() - started));
+  const delay = Math.max(0, retryDelay(failures, currentPreferences.refreshSeconds * 1_000) - (performance.now() - started));
   pollTimer = setTimeout(() => { void poll(); }, delay);
 }
 
@@ -200,7 +195,7 @@ async function pollHistory() {
   const started = performance.now();
   const version = pollVersion;
   try {
-    const received = desktopWindow ? await invoke<HistoryBatch>('fetch_history') : await browserHistory();
+    const received = desktop ? await invoke<HistoryBatch>('fetch_history') : await browserHistory();
     if (version !== pollVersion) return;
     for (const product of products) {
       const result = received[product];
@@ -252,23 +247,27 @@ function toggleOffline() {
   if (!simulateOffline) void pollHistory();
 }
 
-async function toggleShape() {
-  if (resizing) return;
-  resizing = true;
-  const next = shape === 'card' ? 'mini' : 'card';
-  const { width, height } = widgetSize[next];
-  try {
-    await desktopWindow?.setSize(new LogicalSize(width, height));
-    widget.dataset.shape = shape = next;
-  } finally {
-    resizing = false;
+function applyPreferences(view: PreferenceView) {
+  if (view.revision < revision) return;
+  revision = view.revision;
+  const previousInterval = currentPreferences.refreshSeconds;
+  currentPreferences = view.settings;
+  product = currentPreferences.product;
+  widget.dataset.shape = currentPreferences.shape;
+  widget.dataset.invertColors = String(currentPreferences.invertColors);
+  document.documentElement.dataset.theme = currentPreferences.theme;
+  widget.style.setProperty('--widget-scale', String(scales[currentPreferences.size]));
+  widget.style.setProperty('--background-opacity', String(currentPreferences.backgroundOpacity / 100));
+  widget.style.setProperty('--text-opacity', String(currentPreferences.textOpacity / 100));
+  render();
+  if (readyToPoll && !polling && failures === 0 && currentPreferences.refreshSeconds !== previousInterval) {
+    clearTimeout(pollTimer);
+    void poll();
   }
 }
 
-function toggleTheme() {
-  const current = theme ?? (systemTheme.matches ? 'dark' : 'light');
-  theme = current === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = theme;
+function changePreference(patch: PreferencePatch) {
+  void updatePreference(patch).then(applyPreferences).catch(error => console.error('更改设置失败', error));
 }
 
 window.addEventListener('keydown', (event) => {
@@ -276,16 +275,20 @@ window.addEventListener('keydown', (event) => {
   switch (event.key) {
     case 'F2':
       event.preventDefault();
-      void toggleShape().catch((error) => console.error('切换形态失败', error));
+      changePreference({ kind: 'shape', value: currentPreferences.shape === 'card' ? 'mini' : 'card' });
       break;
     case 'F3':
       event.preventDefault();
-      toggleTheme();
+      changePreference({ kind: 'theme', value: (currentPreferences.theme === 'system' ? systemTheme.matches : currentPreferences.theme === 'dark') ? 'light' : 'dark' });
       break;
     case 'F4':
       event.preventDefault();
-      product = products[(products.indexOf(product) + 1) % products.length];
-      render();
+      changePreference({ kind: 'product', value: products[(products.indexOf(product) + 1) % products.length] });
+      break;
+    case 'F6':
+      event.preventDefault();
+      if (desktop) void invoke('open_settings').catch(error => console.error('打开设置失败', error));
+      else if (import.meta.env.DEV) window.open('/settings.html', 'gold-widget-settings');
       break;
     case 'F8':
       if (import.meta.env.DEV) {
@@ -301,16 +304,24 @@ window.addEventListener('keydown', (event) => {
       }
       break;
     case 'Escape':
-      if (desktopWindow) {
+      if (desktop) {
         event.preventDefault();
-        void desktopWindow.close().catch((error) => console.error('关闭窗口失败', error));
+        void invoke('hide_widget').catch(error => console.error('隐藏窗口失败', error));
       }
       break;
   }
 });
 
 render();
-void poll();
-void pollHistory();
+async function start() {
+  try {
+    await watchPreferences(applyPreferences);
+    applyPreferences(await preferences());
+  } catch (error) { console.error('读取设置失败，使用默认值', error); }
+  readyToPoll = true;
+  void poll();
+  void pollHistory();
+}
+void start();
 // Keep aging the cached quote even while a failed feed is in backoff.
 setInterval(render, 5_000);

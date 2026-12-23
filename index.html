@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>金价挂件</title>
+    <link rel="stylesheet" href="/frontend/widget.css" />
+  </head>
+  <body>
+    <main class="widget" data-shape="card" data-status="waiting" aria-label="金价挂件" data-tauri-drag-region>
+      <header class="card-header" data-tauri-drag-region>
+        <h1 class="instrument" data-tauri-drag-region>上金所 Au99.99</h1>
+      </header>
+      <span class="short-name" data-tauri-drag-region>国内</span>
+      <div class="meta" data-tauri-drag-region>
+        <span class="status" role="status" data-tauri-drag-region>取价中</span>
+        <time class="updated" data-tauri-drag-region></time>
+      </div>
+      <span class="change" data-role="change" data-tauri-drag-region></span>
+      <div class="quote" data-tauri-drag-region>
+        <span class="price" data-role="price" data-tauri-drag-region>—</span>
+        <span class="unit" data-tauri-drag-region>元/克</span>
+      </div>
+      <figure class="intraday" aria-label="当日分时">
+        <svg class="intraday-plot" viewBox="0 0 230 42" preserveAspectRatio="none" tabindex="0"
+          role="img" aria-label="分时加载中；可用左右方向键查看数据点">
+          <line class="plot-baseline" hidden />
+          <path class="plot-trace" />
+          <g class="plot-isolated" />
+          <circle class="plot-end" r="4" hidden />
+          <circle class="plot-hover" r="3.5" hidden />
+        </svg>
+        <figcaption class="plot-caption">
+          <span class="plot-note">分时加载中</span>
+          <span class="plot-date"></span>
+        </figcaption>
+        <output class="plot-tooltip" hidden></output>
+      </figure>
+    </main>
+    <script type="module" src="/frontend/main.ts"></script>
+  </body>
+</html>

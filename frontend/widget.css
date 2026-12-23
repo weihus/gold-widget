@@ -1,0 +1,315 @@
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('./fonts/cormorant-garamond-600-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --surface: rgb(243 244 241 / 96%);
+  --card-border: rgb(28 27 25 / 12%);
+  --tooltip-surface: #f3f4f1;
+  --ink: #1c1b19;
+  --muted: #625e58;
+  --plot-line: #514c43;
+  --plot-baseline: #8b8478;
+  --gold: #b8975a;
+  --up: #c4473a;
+  --down: #3f7f66;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --surface: rgb(28 27 25 / 96%);
+    --card-border: rgb(243 244 241 / 16%);
+    --tooltip-surface: #1c1b19;
+    --ink: #f3f4f1;
+    --muted: #bab6ae;
+    --plot-line: #d2c8b9;
+    --plot-baseline: #a39a8e;
+    --up: #f08e82;
+    --down: #7ac3a1;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: rgb(28 27 25 / 96%);
+  --card-border: rgb(243 244 241 / 16%);
+  --tooltip-surface: #1c1b19;
+  --ink: #f3f4f1;
+  --muted: #bab6ae;
+  --plot-line: #d2c8b9;
+  --plot-baseline: #a39a8e;
+  --up: #f08e82;
+  --down: #7ac3a1;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  user-select: none;
+}
+
+.widget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: 17px 49px 55px;
+  grid-template-areas:
+    'header meta change'
+    'quote quote quote'
+    'history history history';
+  align-items: center;
+  column-gap: 9px;
+  width: 260px;
+  height: 150px;
+  padding: 13px 15px 16px;
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.widget[data-shape='card'] {
+  border: 1px solid var(--card-border);
+  padding: 12px 14px 15px;
+}
+
+.card-header {
+  grid-area: header;
+}
+
+.instrument {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.short-name {
+  display: none;
+}
+
+.meta {
+  display: flex;
+  grid-area: meta;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.status:empty,
+.updated:empty,
+.intraday [hidden] {
+  display: none;
+}
+
+.widget:not([data-status='fresh']) :is(.quote, .change, .intraday-plot) {
+  opacity: 0.62;
+}
+
+.change {
+  grid-area: change;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.change[data-direction='up'] {
+  color: var(--up);
+}
+
+.change[data-direction='down'] {
+  color: var(--down);
+}
+
+.quote {
+  display: flex;
+  grid-area: quote;
+  align-items: baseline;
+  gap: 7px;
+  line-height: 1;
+}
+
+.price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 49px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.unit {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.intraday {
+  position: relative;
+  grid-area: history;
+  min-width: 0;
+  margin: 0;
+}
+
+.intraday-plot {
+  display: block;
+  width: 100%;
+  height: 42px;
+  touch-action: none;
+}
+
+.intraday-plot:focus-visible {
+  outline: 1px solid var(--muted);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+.plot-trace {
+  fill: none;
+  stroke: var(--plot-line);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.plot-baseline {
+  stroke: var(--plot-baseline);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+
+.plot-isolated {
+  fill: var(--plot-line);
+}
+
+.plot-end,
+.plot-hover {
+  stroke: var(--tooltip-surface);
+  stroke-width: 1.5px;
+}
+
+.plot-end {
+  fill: var(--gold);
+}
+
+.plot-hover {
+  fill: var(--plot-line);
+}
+
+.plot-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.plot-tooltip {
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  left: 0;
+  color: var(--ink);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.intraday:has(.plot-tooltip:not([hidden])) .plot-caption {
+  visibility: hidden;
+}
+
+.widget[data-shape='mini'] {
+  width: 180px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  grid-template-rows: 14px 12px;
+  grid-template-areas:
+    'quote short change'
+    'quote meta meta';
+  align-content: center;
+  column-gap: 8px;
+}
+
+.widget[data-shape='mini'] :is(.card-header, .unit, .intraday) {
+  display: none;
+}
+
+.widget[data-shape='mini'] .short-name {
+  grid-area: short;
+  display: block;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--muted);
+}
+
+.widget[data-shape='mini'] :is(.meta, .change) {
+  font-size: 9px;
+  line-height: 12px;
+}
+
+.widget[data-shape='mini'] .meta {
+  gap: 3px;
+  align-items: baseline;
+}
+
+.widget[data-shape='mini'] .updated {
+  font-size: 8px;
+}
+
+.widget[data-shape='mini'] .price {
+  font-size: 24px;
+}
+
+@media (forced-colors: active) {
+  .widget {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .plot-trace { stroke: CanvasText; }
+  .plot-baseline { stroke: GrayText; }
+  .plot-isolated, .plot-hover { fill: CanvasText; }
+  .plot-end { fill: Highlight; }
+}
+
+body[data-wallpaper] {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 16px;
+}
+
+body[data-wallpaper='light'] {
+  background: #e3ddd2;
+}
+
+body[data-wallpaper='dark'] {
+  background: #232a35;
+}
+
+@media (prefers-contrast: more) {
+  .change:is([data-direction='up'], [data-direction='down']) {
+    color: var(--ink);
+  }
+}

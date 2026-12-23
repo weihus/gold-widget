@@ -1,0 +1,20 @@
+{
+  "name": "gold-widget",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "test": "tsc frontend/quotes.ts frontend/intraday.ts --target ES2022 --module ESNext --strict --outDir .test-build && node --test frontend/quotes.test.mjs frontend/intraday.test.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}

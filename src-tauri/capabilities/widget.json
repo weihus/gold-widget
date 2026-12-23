@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "widget",
+  "description": "Resize, drag and close the sample widget window",
+  "windows": ["widget"],
+  "permissions": [
+    "core:window:allow-set-size",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close"
+  ]
+}
